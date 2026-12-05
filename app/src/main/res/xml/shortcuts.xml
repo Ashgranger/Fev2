@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_tab"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_input_add"
+        android:shortcutShortLabel="@string/shortcut_new_tab_short"
+        android:shortcutLongLabel="@string/shortcut_new_tab_long">
+        <intent
+            android:action="com.example.action.SHORTCUT_NEW_TAB"
+            android:targetPackage="com.aistudio.swiftweb.k7m9px"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_incognito"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_lock_lock"
+        android:shortcutShortLabel="@string/shortcut_incognito_short"
+        android:shortcutLongLabel="@string/shortcut_incognito_long">
+        <intent
+            android:action="com.example.action.SHORTCUT_INCOGNITO"
+            android:targetPackage="com.aistudio.swiftweb.k7m9px"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="reading_list"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_menu_agenda"
+        android:shortcutShortLabel="@string/shortcut_reading_list_short"
+        android:shortcutLongLabel="@string/shortcut_reading_list_long">
+        <intent
+            android:action="com.example.action.SHORTCUT_READING_LIST"
+            android:targetPackage="com.aistudio.swiftweb.k7m9px"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+</shortcuts>

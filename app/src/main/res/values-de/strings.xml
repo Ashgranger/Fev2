@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">Fevro</string>
+    <string name="search_or_enter_url">Suchen oder Webadresse eingeben</string>
+    <string name="incognito_search_hint">Private Suche oder URL</string>
+    <string name="new_tab">Neuer Tab</string>
+    <string name="new_incognito_tab">Neuer privater Tab</string>
+    <string name="swift_shield">SwiftShield</string>
+    <string name="reader_view">Lesemodus</string>
+    <string name="find_in_page">Auf Seite suchen</string>
+    <string name="desktop_site">Desktop-Website</string>
+    <string name="bookmarks">Lesezeichen</string>
+    <string name="history">Verlauf</string>
+    <string name="downloads">Downloads</string>
+    <string name="settings">Einstellungen</string>
+    <string name="speed_dial">Schnellwahl</string>
+    <string name="tab_groups">Tab-Gruppen</string>
+    <string name="retry">Erneut versuchen</string>
+    <string name="go_home">Startseite</string>
+    <string name="undo">Rückgängig</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="save">Speichern</string>
+    <string name="delete">Löschen</string>
+    <string name="close">Schließen</string>
+    <string name="reading_list">Leseliste</string>
+    <string name="site_permissions">Website-Berechtigungen</string>
+    <string name="shortcut_new_tab_short">Neuer Tab</string>
+    <string name="shortcut_new_tab_long">Neuen Tab öffnen</string>
+    <string name="shortcut_incognito_short">Privater Tab</string>
+    <string name="shortcut_incognito_long">Privaten Tab öffnen</string>
+    <string name="shortcut_reading_list_short">Leseliste</string>
+    <string name="shortcut_reading_list_long">Offline-Leseliste öffnen</string>
+</resources>

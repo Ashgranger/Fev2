@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <external-files-path
+        name="swiftweb_downloads"
+        path="Download/" />
+    <files-path
+        name="swiftweb_internal_downloads"
+        path="downloads/" />
+    <cache-path
+        name="camera_captures"
+        path="camera_captures/" />
+</paths>

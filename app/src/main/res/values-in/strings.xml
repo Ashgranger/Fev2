@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">Fevro</string>
+    <string name="search_or_enter_url">Cari atau masukkan alamat web</string>
+    <string name="incognito_search_hint">Pencarian privat atau URL</string>
+    <string name="new_tab">Tab Baru</string>
+    <string name="new_incognito_tab">Tab Privat Baru</string>
+    <string name="swift_shield">SwiftShield</string>
+    <string name="reader_view">Mode Baca</string>
+    <string name="find_in_page">Cari di halaman</string>
+    <string name="desktop_site">Situs desktop</string>
+    <string name="bookmarks">Markah</string>
+    <string name="history">Riwayat</string>
+    <string name="downloads">Unduhan</string>
+    <string name="settings">Pengaturan</string>
+    <string name="speed_dial">Panggilan Cepat</string>
+    <string name="tab_groups">Grup Tab</string>
+    <string name="retry">Coba lagi</string>
+    <string name="go_home">Halaman Awal</string>
+    <string name="undo">Urungkan</string>
+    <string name="cancel">Batal</string>
+    <string name="save">Simpan</string>
+    <string name="delete">Hapus</string>
+    <string name="close">Tutup</string>
+    <string name="reading_list">Daftar Bacaan</string>
+    <string name="site_permissions">Izin Situs</string>
+    <string name="shortcut_new_tab_short">Tab Baru</string>
+    <string name="shortcut_new_tab_long">Buka tab baru</string>
+    <string name="shortcut_incognito_short">Tab Privat</string>
+    <string name="shortcut_incognito_long">Buka tab privat</string>
+    <string name="shortcut_reading_list_short">Daftar Bacaan</string>
+    <string name="shortcut_reading_list_long">Buka Daftar Bacaan offline</string>
+</resources>

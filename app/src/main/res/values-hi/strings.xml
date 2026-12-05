@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">Fevro</string>
+    <string name="search_or_enter_url">खोजें या वेब पता दर्ज करें</string>
+    <string name="incognito_search_hint">निजी खोज या URL</string>
+    <string name="new_tab">नया टैब</string>
+    <string name="new_incognito_tab">नया निजी टैब</string>
+    <string name="swift_shield">SwiftShield</string>
+    <string name="reader_view">रीडर व्यू</string>
+    <string name="find_in_page">पेज में खोजें</string>
+    <string name="desktop_site">डेस्कटॉप साइट</string>
+    <string name="bookmarks">बुकमार्क</string>
+    <string name="history">इतिहास</string>
+    <string name="downloads">डाउनलोड्स</string>
+    <string name="settings">सेटिंग्स</string>
+    <string name="speed_dial">स्पीड डायल</string>
+    <string name="tab_groups">टैब समूह</string>
+    <string name="retry">पुनः प्रयास</string>
+    <string name="go_home">स्टार्ट पेज</string>
+    <string name="undo">पूर्ववत करें</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="save">सहेजें</string>
+    <string name="delete">हटाएं</string>
+    <string name="close">बंद करें</string>
+    <string name="reading_list">रीडिंग लिस्ट</string>
+    <string name="site_permissions">साइट अनुमतियाँ</string>
+    <string name="shortcut_new_tab_short">नया टैब</string>
+    <string name="shortcut_new_tab_long">एक नया टैब खोलें</string>
+    <string name="shortcut_incognito_short">निजी टैब</string>
+    <string name="shortcut_incognito_long">एक निजी टैब खोलें</string>
+    <string name="shortcut_reading_list_short">रीडिंग लिस्ट</string>
+    <string name="shortcut_reading_list_long">ऑफ़लाइन रीडिंग लिस्ट खोलें</string>
+</resources>

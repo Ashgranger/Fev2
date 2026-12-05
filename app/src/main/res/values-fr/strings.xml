@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">Fevro</string>
+    <string name="search_or_enter_url">Rechercher ou saisir une adresse web</string>
+    <string name="incognito_search_hint">Recherche privée ou URL</string>
+    <string name="new_tab">Nouvel onglet</string>
+    <string name="new_incognito_tab">Nouvel onglet privé</string>
+    <string name="swift_shield">SwiftShield</string>
+    <string name="reader_view">Mode lecture</string>
+    <string name="find_in_page">Rechercher dans la page</string>
+    <string name="desktop_site">Version ordinateur</string>
+    <string name="bookmarks">Favoris</string>
+    <string name="history">Historique</string>
+    <string name="downloads">Téléchargements</string>
+    <string name="settings">Paramètres</string>
+    <string name="speed_dial">Accès rapide</string>
+    <string name="tab_groups">Groupes d\'onglets</string>
+    <string name="retry">Réessayer</string>
+    <string name="go_home">Page d\'accueil</string>
+    <string name="undo">Annuler</string>
+    <string name="cancel">Annuler</string>
+    <string name="save">Enregistrer</string>
+    <string name="delete">Supprimer</string>
+    <string name="close">Fermer</string>
+    <string name="reading_list">Liste de lecture</string>
+    <string name="site_permissions">Autorisations du site</string>
+    <string name="shortcut_new_tab_short">Nouvel onglet</string>
+    <string name="shortcut_new_tab_long">Ouvrir un nouvel onglet</string>
+    <string name="shortcut_incognito_short">Onglet privé</string>
+    <string name="shortcut_incognito_long">Ouvrir un onglet privé</string>
+    <string name="shortcut_reading_list_short">Liste de lecture</string>
+    <string name="shortcut_reading_list_long">Ouvrir la liste de lecture hors ligne</string>
+</resources>
