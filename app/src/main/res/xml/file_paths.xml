@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <external-files-path
-        name="swiftweb_downloads"
+        name="fevro_downloads"
         path="Download/" />
     <files-path
-        name="swiftweb_internal_downloads"
+        name="fevro_internal_downloads"
         path="downloads/" />
     <cache-path
         name="camera_captures"

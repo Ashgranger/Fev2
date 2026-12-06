@@ -1,10 +1,10 @@
 <resources>
-    <string name="app_name">Fevro</string>
+    <string name="app_name">Fevro Browser</string>
     <string name="search_or_enter_url">Cari atau masukkan alamat web</string>
     <string name="incognito_search_hint">Pencarian privat atau URL</string>
     <string name="new_tab">Tab Baru</string>
     <string name="new_incognito_tab">Tab Privat Baru</string>
-    <string name="swift_shield">SwiftShield</string>
+    <string name="swift_shield">Fevro Shield</string>
     <string name="reader_view">Mode Baca</string>
     <string name="find_in_page">Cari di halaman</string>
     <string name="desktop_site">Situs desktop</string>

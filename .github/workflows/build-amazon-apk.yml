@@ -78,11 +78,13 @@ jobs:
               echo "::error::KEYSTORE_BASE64 is set, but STORE_PASSWORD or KEY_PASSWORD secret is empty."
               exit 1
             fi
+            echo "Decoding release signing keystore from KEYSTORE_BASE64 repository secret..."
             printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > /tmp/fevro-release.jks
+            chmod 600 /tmp/fevro-release.jks
             if ! keytool -list -keystore /tmp/fevro-release.jks -alias upload -storepass "$SECRET_STORE_PASSWORD" >/dev/null 2>&1; then
               SOURCE_ALIAS="${SECRET_KEY_ALIAS:-}"
               if [ -z "$SOURCE_ALIAS" ]; then
-                SOURCE_ALIAS=$(keytool -list -keystore /tmp/fevro-release.jks -storepass "$SECRET_STORE_PASSWORD" | awk -F',' '/PrivateKeyEntry/{gsub(/^[ \t]+|[ \t]+$/, "", $1); print $1; exit}')
+                SOURCE_ALIAS=$(keytool -list -keystore /tmp/fevro-release.jks -storepass "$SECRET_STORE_PASSWORD" 2>/dev/null | awk -F',' '/PrivateKeyEntry/{gsub(/^[ \t]+|[ \t]+$/, "", $1); print $1; exit}' || true)
               fi
               if [ -n "$SOURCE_ALIAS" ]; then
                 echo "Detected keystore alias '$SOURCE_ALIAS' — mapping to 'upload' in temporary build keystore (certificate unchanged)."
@@ -93,14 +95,20 @@ jobs:
                   -storepass "$SECRET_STORE_PASSWORD" \
                   -keypass "$SECRET_KEY_PASSWORD"
               else
-                echo "::error::Could not find a PrivateKeyEntry in KEYSTORE_BASE64 with STORE_PASSWORD."
+                echo "::error::Could not open KEYSTORE_BASE64 with STORE_PASSWORD or find a PrivateKeyEntry."
                 keytool -list -keystore /tmp/fevro-release.jks -storepass "$SECRET_STORE_PASSWORD" || true
                 exit 1
               fi
             fi
-            echo "KEYSTORE_PATH=/tmp/fevro-release.jks" >> "$GITHUB_ENV"
-            echo "STORE_PASSWORD=$SECRET_STORE_PASSWORD" >> "$GITHUB_ENV"
-            echo "KEY_PASSWORD=$SECRET_KEY_PASSWORD" >> "$GITHUB_ENV"
+            {
+              echo "KEYSTORE_PATH=/tmp/fevro-release.jks"
+              echo "STORE_PASSWORD<<EOF_STORE_PASSWORD"
+              printf '%s\n' "$SECRET_STORE_PASSWORD"
+              echo "EOF_STORE_PASSWORD"
+              echo "KEY_PASSWORD<<EOF_KEY_PASSWORD"
+              printf '%s\n' "$SECRET_KEY_PASSWORD"
+              echo "EOF_KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
             keytool -list -v -keystore /tmp/fevro-release.jks -alias upload -storepass "$SECRET_STORE_PASSWORD" | grep -E "SHA1:|SHA256:" || true
           else
             echo "::warning::KEYSTORE_BASE64 secret is not set. Generating a temporary one-off signing key — builds signed this way cannot update previously installed versions without uninstalling first."
@@ -115,6 +123,7 @@ jobs:
               -storepass "$GENERATED_PASS" \
               -keypass "$GENERATED_PASS" \
               -dname "CN=Fevro Browser, OU=Mobile, O=Fevro, C=US"
+            chmod 600 /tmp/fevro-release.jks
             echo "KEYSTORE_PATH=/tmp/fevro-release.jks" >> "$GITHUB_ENV"
             echo "STORE_PASSWORD=$GENERATED_PASS" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=$GENERATED_PASS" >> "$GITHUB_ENV"
@@ -123,6 +132,22 @@ jobs:
       - name: Build Fevro Browser Release AAB and APK
         shell: bash
         run: gradle :app:bundleRelease :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Verify Release AAB and APK signatures
+        shell: bash
+        run: |
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab
+          APKSIGNER=$(find "${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$APKSIGNER" ] && [ -x "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk
+          else
+            jarsigner -verify app/build/outputs/apk/release/app-release.apk
+          fi
+
+      - name: Clean up temporary keystore
+        if: always()
+        shell: bash
+        run: rm -f /tmp/fevro-release.jks
 
       - name: Prepare Release AAB and APK outputs
         shell: bash

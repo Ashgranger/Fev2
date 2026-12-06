@@ -1,10 +1,10 @@
 <resources>
-    <string name="app_name">Fevro</string>
+    <string name="app_name">Fevro Browser</string>
     <string name="search_or_enter_url">ابحث أو أدخل عنوان الويب</string>
     <string name="incognito_search_hint">بحث خاص أو رابط</string>
     <string name="new_tab">لسان جديد</string>
     <string name="new_incognito_tab">لسان خاص جديد</string>
-    <string name="swift_shield">SwiftShield</string>
+    <string name="swift_shield">Fevro Shield</string>
     <string name="reader_view">وضع القارئ</string>
     <string name="find_in_page">البحث في الصفحة</string>
     <string name="desktop_site">موقع سطح المكتب</string>

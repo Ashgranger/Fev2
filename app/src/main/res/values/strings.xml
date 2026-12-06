@@ -1,10 +1,10 @@
 <resources>
-    <string name="app_name">Fevro</string>
+    <string name="app_name">Fevro Browser</string>
     <string name="search_or_enter_url">Search or enter web address</string>
     <string name="incognito_search_hint">Private search or URL</string>
     <string name="new_tab">New Tab</string>
     <string name="new_incognito_tab">New Incognito Tab</string>
-    <string name="swift_shield">SwiftShield</string>
+    <string name="swift_shield">Fevro Shield</string>
     <string name="reader_view">Reader View</string>
     <string name="find_in_page">Find in page</string>
     <string name="desktop_site">Desktop site</string>
@@ -30,7 +30,7 @@
     <string name="shortcut_reading_list_short">Reading List</string>
     <string name="shortcut_reading_list_long">Open offline Reading List</string>
     <string name="offline_title">You\u2019re offline</string>
-    <string name="offline_subtitle">Check your Wi-Fi or mobile data. Fevro will automatically load this page once you\u2019re back online.</string>
+    <string name="offline_subtitle">Check your Wi-Fi or mobile data. Fevro Browser will automatically load this page once you\u2019re back online.</string>
     <string name="offline_status_waiting">Offline \u2022 Auto-reloads when connected</string>
     <string name="offline_status_checking">Checking connection\u2026</string>
     <string name="offline_status_reconnected">Back online \u2022 Ready to browse</string>
@@ -43,8 +43,11 @@
     <string name="offline_game_title">Fevro Hop</string>
     <string name="offline_game_subtitle">Tap to leap over signal spires while you wait</string>
     <string name="feedback_title">Send Feedback</string>
-    <string name="feedback_subtitle_cloud">No sign-in needed \u2022 Sent directly to the Fevro team</string>
+    <string name="feedback_subtitle_cloud">No sign-in needed \u2022 Sent directly to the Fevro Browser team</string>
     <string name="feedback_submit_cta">Send Feedback</string>
     <string name="feedback_sending">Sending\u2026</string>
     <string name="feedback_recent_title">Your recent feedback</string>
+    <string name="support_email" translatable="false">ashgranger51@gmail.com</string>
+    <string name="feedback_support_email_cta">Email support: ashgranger51@gmail.com</string>
+    <string name="feedback_support_email_subject">Fevro Browser Support</string>
 </resources>

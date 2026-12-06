@@ -1,6 +1,6 @@
 {
-  "name": "Fevro Browser ",
-  "description": "",
+  "name": "Fevro Browser",
+  "description": "Fast, privacy-first Android web browser with built-in ad blocking, offline reading list, encrypted password vault, and Picture-in-Picture playback.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
