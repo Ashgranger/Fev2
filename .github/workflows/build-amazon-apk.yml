@@ -81,35 +81,53 @@ jobs:
             echo "Decoding release signing keystore from KEYSTORE_BASE64 repository secret..."
             printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > /tmp/fevro-release.jks
             chmod 600 /tmp/fevro-release.jks
-            if ! keytool -list -keystore /tmp/fevro-release.jks -alias upload -storepass "$SECRET_STORE_PASSWORD" >/dev/null 2>&1; then
+            EFFECTIVE_STORE_PASSWORD="$SECRET_STORE_PASSWORD"
+            EFFECTIVE_KEY_PASSWORD="$SECRET_KEY_PASSWORD"
+            TRIMMED_KEY_PASSWORD="$(printf '%s' "$SECRET_KEY_PASSWORD" | tr -d '\r\n')"
+
+            if ! keytool -list -keystore /tmp/fevro-release.jks -alias upload -storepass "$EFFECTIVE_STORE_PASSWORD" >/dev/null 2>&1; then
               SOURCE_ALIAS="${SECRET_KEY_ALIAS:-}"
               if [ -z "$SOURCE_ALIAS" ]; then
-                SOURCE_ALIAS=$(keytool -list -keystore /tmp/fevro-release.jks -storepass "$SECRET_STORE_PASSWORD" 2>/dev/null | awk -F',' '/PrivateKeyEntry/{gsub(/^[ \t]+|[ \t]+$/, "", $1); print $1; exit}' || true)
+                SOURCE_ALIAS=$(keytool -list -keystore /tmp/fevro-release.jks -storepass "$EFFECTIVE_STORE_PASSWORD" 2>/dev/null | awk -F',' '/PrivateKeyEntry/{gsub(/^[ \t]+|[ \t]+$/, "", $1); print $1; exit}' || true)
               fi
               if [ -n "$SOURCE_ALIAS" ]; then
                 echo "Detected keystore alias '$SOURCE_ALIAS' — mapping to 'upload' in temporary build keystore (certificate unchanged)."
-                keytool -changealias \
-                  -keystore /tmp/fevro-release.jks \
-                  -alias "$SOURCE_ALIAS" \
-                  -destalias upload \
-                  -storepass "$SECRET_STORE_PASSWORD" \
-                  -keypass "$SECRET_KEY_PASSWORD"
+                ALIAS_MAPPED=0
+                for candidate in "$EFFECTIVE_KEY_PASSWORD" "$TRIMMED_KEY_PASSWORD" "$EFFECTIVE_STORE_PASSWORD"; do
+                  if [ -n "$candidate" ] && keytool -changealias \
+                    -keystore /tmp/fevro-release.jks \
+                    -alias "$SOURCE_ALIAS" \
+                    -destalias upload \
+                    -storepass "$EFFECTIVE_STORE_PASSWORD" \
+                    -keypass "$candidate" >/dev/null 2>&1; then
+                    if [ "$candidate" = "$EFFECTIVE_STORE_PASSWORD" ] && [ "$candidate" != "$SECRET_KEY_PASSWORD" ]; then
+                      echo "Unlocked private key using STORE_PASSWORD (standard for PKCS12 / unified-password keystores)."
+                    fi
+                    EFFECTIVE_KEY_PASSWORD="$candidate"
+                    ALIAS_MAPPED=1
+                    break
+                  fi
+                done
+                if [ "$ALIAS_MAPPED" -ne 1 ]; then
+                  echo "::error::STORE_PASSWORD opened the keystore (alias '$SOURCE_ALIAS'), but KEY_PASSWORD could not unlock the private key. Check your KEY_PASSWORD secret in GitHub → Settings → Secrets and variables → Actions."
+                  exit 1
+                fi
               else
                 echo "::error::Could not open KEYSTORE_BASE64 with STORE_PASSWORD or find a PrivateKeyEntry."
-                keytool -list -keystore /tmp/fevro-release.jks -storepass "$SECRET_STORE_PASSWORD" || true
+                keytool -list -keystore /tmp/fevro-release.jks -storepass "$EFFECTIVE_STORE_PASSWORD" || true
                 exit 1
               fi
             fi
             {
               echo "KEYSTORE_PATH=/tmp/fevro-release.jks"
               echo "STORE_PASSWORD<<EOF_STORE_PASSWORD"
-              printf '%s\n' "$SECRET_STORE_PASSWORD"
+              printf '%s\n' "$EFFECTIVE_STORE_PASSWORD"
               echo "EOF_STORE_PASSWORD"
               echo "KEY_PASSWORD<<EOF_KEY_PASSWORD"
-              printf '%s\n' "$SECRET_KEY_PASSWORD"
+              printf '%s\n' "$EFFECTIVE_KEY_PASSWORD"
               echo "EOF_KEY_PASSWORD"
             } >> "$GITHUB_ENV"
-            keytool -list -v -keystore /tmp/fevro-release.jks -alias upload -storepass "$SECRET_STORE_PASSWORD" | grep -E "SHA1:|SHA256:" || true
+            keytool -list -v -keystore /tmp/fevro-release.jks -alias upload -storepass "$EFFECTIVE_STORE_PASSWORD" | grep -E "SHA1:|SHA256:" || true
           else
             echo "::warning::KEYSTORE_BASE64 secret is not set. Generating a temporary one-off signing key — builds signed this way cannot update previously installed versions without uninstalling first."
             GENERATED_PASS=$(openssl rand -hex 16)
