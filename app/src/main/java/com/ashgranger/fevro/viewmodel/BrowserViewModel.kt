@@ -163,25 +163,30 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
             if (persistedConsumed.isNotEmpty()) {
                 _uiState.update { it.copy(consumedClipboardUrls = persistedConsumed) }
             }
-            launch { passwordStore.warmUp() }
-            launch { feedbackStore.warmUp() }
+            launch { runCatching { passwordStore.warmUp() } }
+            launch { runCatching { feedbackStore.warmUp() } }
             launch {
-                analyticsTracker.warmUp()
-                analyticsTracker.recordAppOpen()
+                runCatching {
+                    analyticsTracker.warmUp()
+                    analyticsTracker.recordAppOpen()
+                }
             }
-            launch { refreshDefaultBrowserStatus() }
+            launch { runCatching { refreshDefaultBrowserStatus() } }
         }
 
         viewModelScope.launch {
-            restorePersistedSession()
+            runCatching { restorePersistedSession() }
+            isSessionRestored = true
             observeTabSessionPersistence()
         }
 
         viewModelScope.launch(Dispatchers.IO) {
-            repository.ensureSeeded()
-            val prefs = repository.preferencesFlow.first()
-            if (repository.shouldAutoUpdateFilters(prefs)) {
-                launch { updateFilterListsNow(silent = true) }
+            runCatching {
+                repository.ensureSeeded()
+                val prefs = repository.preferencesFlow.first()
+                if (repository.shouldAutoUpdateFilters(prefs)) {
+                    launch { runCatching { updateFilterListsNow(silent = true) } }
+                }
             }
         }
 

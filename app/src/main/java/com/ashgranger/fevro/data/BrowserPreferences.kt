@@ -6,6 +6,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -14,7 +15,9 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.ashgranger.fevro.localization.AppLanguage
 import com.ashgranger.fevro.ui.theme.AccentPreset
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import java.io.IOException
 
 private val Context.browserDataStore: DataStore<Preferences> by preferencesDataStore(name = "swiftweb_prefs")
 
@@ -435,7 +438,15 @@ class BrowserPreferencesStore(private val context: Context) {
         totalTrackersBlocked = p[Keys.TOTAL_BLOCKED] ?: 0L
     )
 
-    val preferencesFlow: Flow<BrowserPreferencesState> = context.browserDataStore.data.map(::readState)
+    val preferencesFlow: Flow<BrowserPreferencesState> = context.browserDataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(emptyPreferences())
+            } else {
+                throw exception
+            }
+        }
+        .map(::readState)
 
     suspend fun update(block: (BrowserPreferencesState) -> BrowserPreferencesState) {
         context.browserDataStore.edit { p ->

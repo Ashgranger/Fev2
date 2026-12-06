@@ -4,6 +4,15 @@
 -keepattributes SourceFile,LineNumberTable,Signature,InnerClasses,EnclosingMethod,*Annotation*
 -renamesourcefileattribute SourceFile
 
+# Preserve ViewModel / AndroidViewModel reflective constructors (by viewModels())
+-keep class * extends androidx.lifecycle.ViewModel {
+    public <init>(...);
+}
+-keep class * extends androidx.lifecycle.AndroidViewModel {
+    public <init>(android.app.Application);
+    public <init>(...);
+}
+
 # Preserve WebView @JavascriptInterface classes and methods (plus AndroidX WebKit WebMessageListener)
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
@@ -19,6 +28,7 @@
 -keep @androidx.room.Dao interface * { *; }
 -keep @androidx.room.Dao abstract class * { *; }
 -keep class com.ashgranger.fevro.data.**_Impl { *; }
+-keep class com.ashgranger.fevro.data.**_Impl$* { *; }
 -keep class com.ashgranger.fevro.data.**Entity { *; }
 -keepclassmembers enum com.ashgranger.fevro.** {
     public static **[] values();
@@ -41,15 +51,32 @@
 -keep class com.ashgranger.fevro.viewmodel.ReaderBlock { *; }
 -keep class com.ashgranger.fevro.viewmodel.ReaderBlock$** { *; }
 
-# Firebase Firestore & Analytics reflection safety
+# AndroidX DataStore Preferences & Protobuf GeneratedMessageLite reflection safety
+-keep class androidx.datastore.preferences.PreferencesProto** { *; }
+-keep class * extends androidx.datastore.preferences.protobuf.GeneratedMessageLite { *; }
+-keepclassmembers class * extends androidx.datastore.preferences.protobuf.GeneratedMessageLite {
+    <fields>;
+    <methods>;
+}
+-keep class * extends com.google.protobuf.GeneratedMessageLite { *; }
+-keepclassmembers class * extends com.google.protobuf.GeneratedMessageLite {
+    <fields>;
+    <methods>;
+}
+
+# Firebase Firestore, Analytics, Components & gRPC reflection safety
 -keepattributes RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations
--keep class com.google.firebase.firestore.** { *; }
+-keep class com.google.firebase.** { *; }
+-keep class com.google.firestore.** { *; }
+-keep class io.grpc.** { *; }
 -keepclassmembers class * {
     @com.google.firebase.firestore.PropertyName <fields>;
     @com.google.firebase.firestore.PropertyName <methods>;
     @com.google.firebase.firestore.DocumentId <fields>;
     @com.google.firebase.firestore.ServerTimestamp <fields>;
 }
+-dontwarn io.grpc.**
+-dontwarn com.google.firebase.**
 
 # AndroidX Security Crypto (EncryptedSharedPreferences) & Google Tink protobuf/keyset reflection
 -keep class androidx.security.crypto.** { *; }
@@ -58,7 +85,7 @@
 -dontwarn com.google.errorprone.annotations.**
 -dontwarn javax.annotation.**
 
-# Kotlinx Serialization & Coroutines safety under R8 full mode
+# Kotlinx Serialization & Coroutines safety
 -keepattributes *Annotation*, InnerClasses
 -dontnote kotlinx.serialization.AnnotationsKt
 -keepclassmembers class kotlinx.serialization.json.** {
@@ -75,11 +102,6 @@
     kotlinx.serialization.KSerializer serializer(...);
 }
 
-# AndroidX DataStore Proto/Preferences safety under R8 full mode
--keepclassmembers class * extends androidx.datastore.preferences.protobuf.GeneratedMessageLite {
-    <fields>;
-}
-
 # OkHttp, Okio & optional TLS/platform providers
 -dontwarn okhttp3.**
 -dontwarn okio.**
@@ -87,4 +109,3 @@
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
 -dontwarn java.lang.invoke.**
-

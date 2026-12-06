@@ -67,10 +67,12 @@ class NetworkConnectivityMonitor(context: Context) {
     }
 
     fun hasAnyNetworkInterface(): Boolean {
-        val cm = connectivityManager ?: return true
-        val activeNetwork = cm.activeNetwork ?: return false
-        val caps = cm.getNetworkCapabilities(activeNetwork) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        return runCatching {
+            val cm = connectivityManager ?: return true
+            val activeNetwork = cm.activeNetwork ?: return false
+            val caps = cm.getNetworkCapabilities(activeNetwork) ?: return false
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        }.getOrDefault(true)
     }
 
     fun refreshNow(): NetworkConnectivityState {
@@ -87,36 +89,38 @@ class NetworkConnectivityMonitor(context: Context) {
     }
 
     private fun computeCurrentState(): NetworkConnectivityState {
-        val cm = connectivityManager ?: return NetworkConnectivityState(isOnline = true, transportLabel = "Online")
-        val activeNetwork = cm.activeNetwork
-            ?: return NetworkConnectivityState(isOnline = false, transportLabel = "Offline")
-        val caps = cm.getNetworkCapabilities(activeNetwork)
-            ?: return NetworkConnectivityState(isOnline = false, transportLabel = "Offline")
+        return runCatching {
+            val cm = connectivityManager ?: return NetworkConnectivityState(isOnline = true, transportLabel = "Online")
+            val activeNetwork = cm.activeNetwork
+                ?: return NetworkConnectivityState(isOnline = false, transportLabel = "Offline")
+            val caps = cm.getNetworkCapabilities(activeNetwork)
+                ?: return NetworkConnectivityState(isOnline = false, transportLabel = "Offline")
 
-        val hasInternet = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-        val isValidated = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-        } else {
-            true
-        }
-        // Treat as online when the network has internet capability and either validated
-        // or not explicitly blocked by a captive/unvalidated offline state with no transport.
-        val hasTransport = caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) ||
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+            val hasInternet = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            val isValidated = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            } else {
+                true
+            }
+            // Treat as online when the network has internet capability and either validated
+            // or not explicitly blocked by a captive/unvalidated offline state with no transport.
+            val hasTransport = caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) ||
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
 
-        val online = hasInternet && hasTransport && isValidated
+            val online = hasInternet && hasTransport && isValidated
 
-        val label = when {
-            !online -> "Offline"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobile Data"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "VPN"
-            else -> "Online"
-        }
-        return NetworkConnectivityState(isOnline = online, transportLabel = label)
+            val label = when {
+                !online -> "Offline"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobile Data"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "VPN"
+                else -> "Online"
+            }
+            NetworkConnectivityState(isOnline = online, transportLabel = label)
+        }.getOrDefault(NetworkConnectivityState(isOnline = true, transportLabel = "Online"))
     }
 
     companion object {
