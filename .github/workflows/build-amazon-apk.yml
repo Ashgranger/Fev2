@@ -147,9 +147,53 @@ jobs:
             echo "KEY_PASSWORD=$GENERATED_PASS" >> "$GITHUB_ENV"
           fi
 
+      - name: Configure Gradle Maven Central mirror (avoid HTTP 429 rate limits)
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat << 'EOF' > "$HOME/.gradle/init.d/maven-central-mirror.gradle"
+          beforeSettings { settings ->
+              settings.pluginManagement {
+                  repositories {
+                      google {
+                          content {
+                              includeGroupByRegex("com\\.android.*")
+                              includeGroupByRegex("com\\.google.*")
+                              includeGroupByRegex("androidx.*")
+                          }
+                      }
+                      maven {
+                          name = "GoogleMavenCentralMirror"
+                          url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                      }
+                  }
+              }
+              settings.dependencyResolutionManagement {
+                  repositories {
+                      google()
+                      maven {
+                          name = "GoogleMavenCentralMirror"
+                          url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                      }
+                  }
+              }
+          }
+          EOF
+
       - name: Build Fevro Browser Release AAB and APK
         shell: bash
-        run: gradle :app:bundleRelease :app:assembleRelease --no-daemon --stacktrace
+        run: |
+          for attempt in 1 2 3; do
+            echo "Gradle release build attempt $attempt of 3..."
+            if gradle :app:bundleRelease :app:assembleRelease --no-daemon --max-workers=2 --stacktrace; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "::warning::Gradle build attempt $attempt failed (possibly transient Maven Central 429). Retrying in 20s..."
+              sleep 20
+            fi
+          done
+          exit 1
 
       - name: Verify Release AAB and APK signatures
         shell: bash
